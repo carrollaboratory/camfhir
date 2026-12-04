@@ -1,6 +1,9 @@
 # Each version of cam-factory output is tied to a corresponding version of the common access model. Updates to one will require updates
 # across the board.
 
+model:
+  cam:
+    url: https://github.com/include-dcc/common-access-model/releases/download/v0.2.2/project-artifacts.zip
 test-profile:
   debug:
     description: Minimal fixtures for debugging transforms
