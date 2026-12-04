@@ -245,5 +245,9 @@ profiles.yml
 
 # cam-factory output used to populate relevant dbt test fixtures and data tables
 ./testdata
-
+docs/DBT_PLAN.md
 /scratch
+
+fixtures/debug
+fixtures/integration
+
