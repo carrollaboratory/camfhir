@@ -5,9 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "dbt-core>=1.8.0 ",
-    "dbt-postgres>=1.8.0 ",
-    "httpx>=0.28.1",
+    "dbt-core>=1.8.0",
+    "dbt-postgres>=1.8.0",
+    "httpx[http2]>=0.28.1",
     "psycopg[binary]>=3.3.4",
     "spit-fhir @ git+https://github.com/carrollaboratory/spit-fhir",
     "sqlfluff>=4.2.2",
