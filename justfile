@@ -12,8 +12,8 @@ export DBT_PG_HOST := env("INCLUDEWAREHOUSE_HOST", "localhost")
 export DBT_PG_PORT := env("INCLUDEWAREHOUSE_PORT", "5432")
 export DBT_PG_USER := env("INCLUDEWAREHOUSE_USERNAME", "postgres")
 export DBT_PG_PASSWORD := env("INCLUDEWAREHOUSE_PASSWORD", "postgres")
-export DBT_PG_DBNAME := env("INCLUDEWAREHOUSE_DATABASE", "dbt_test")
-export DBT_SCHEMA_NAME := env("INCLUDEWAREHOUSE_SCHEMA_NAME", "dev_include_access")
+export DBT_PG_DBNAME := env("INCLUDEWAREHOUSE_DATABASE", "cam")
+export DBT_SCHEMA_NAME := env("INCLUDEWAREHOUSE_SCHEMA_NAME", ACCESS_MODEL_SCHEMA)
 
 
 cam_version := "0.2.2"
@@ -47,31 +47,33 @@ dbt-debug: start-pgsql
 dbt-run: start-pgsql
     uv run dbt run
 
-start-pgsql:
+start-pgsql: install-pgsql
   docker start dbt-test-pg || true
 
 stop-pgsql:
   docker stop dbt-test-pg || true
 
+fixtures-tiny:
+  uv run scripts/fixtures.py --config config/dev.yaml -p tiny
+
+create-tiny: start-pgsql fixtures-tiny
+  createdb -h localhost -U postgres cam_dbt_tiny 2>/dev/null || true
+  psql service=cam -c "DROP SCHEMA IF EXISTS cam CASCADE" 2>/dev/null
+  psql -h localhost -U postgres -d cam_dbt_tiny -v ON_ERROR_STOP=1 \
+    -f fixtures/tiny/output/tiny/sql/cam_tiny.sql > /dev/null
+  psql service=cam -c 'SELECT * FROM cam."Concept" LIMIT 5'
+
 create-schema: start-pgsql
   psql service=dbt-test -c "DROP SCHEMA IF EXISTS {{ACCESS_MODEL_SCHEMA}} CASCADE; CREATE SCHEMA {{ACCESS_MODEL_SCHEMA}};"
   psql service=dbt-test -f tests/fixtures/sql/include_access_model.sql
 
-
-
-# Pull latest postgres image and create 'dbt-test-pg' only if it doesn't exist
 install-pgsql:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    docker pull postgres:latest
-    if ! docker inspect dbt-test-pg >/dev/null 2>&1; then
-        docker run -d \
-            --name dbt-test-pg \
-            -e POSTGRES_USER="${DBT_PG_USER}" \
-            -e POSTGRES_PASSWORD="${DBT_PG_PASSWORD}" \
-            -e POSTGRES_DB="${DBT_PG_DBNAME}" \
-            -p "${DBT_PG_PORT}":5432 \
-            postgres:latest
-    else
-        echo "Container 'dbt-test-pg' already exists."
-    fi
+  #!/usr/bin/env bash
+  set -euo pipefail
+  docker pull postgres:18.6
+  if ! docker inspect  cam-dbt-pg > /dev/null 2>&1; then
+    docker run -d --name cam-dbt-pg -e POSTGRES_HOST_AUTH_METHOD=trust \
+    -p 127.0.0.1:5432:5432 postgres:18.6
+  else
+    echo "cam-dbt-pg already exists"
+  fi

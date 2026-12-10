@@ -5,6 +5,9 @@ model:
   cam:
     url: https://github.com/include-dcc/common-access-model/releases/download/v0.2.2/project-artifacts.zip
 test-profile:
+  tiny:
+    description: The tiny data
+    url: https://github.com/carrollaboratory/cam-factory/archive/refs/tags/data-v0.2.2.tar.gz
   debug:
     description: Minimal fixtures for debugging transforms
     url: https://github.com/carrollaboratory/cam-factory/releases/download/data-v0.2.2/cam-testdata-small-0.2.2.tar.gz
