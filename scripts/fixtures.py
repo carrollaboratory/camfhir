@@ -40,7 +40,7 @@ def main():
         destination = Path("fixtures") / args.profile
 
         if destination.exists():
-            print("Removing existing fixture data: {destination}")
+            print(f"Removing existing fixture data: {destination}")
             shutil.rmtree(destination)
 
         archive_filename = profile["url"].split("/")[-1]

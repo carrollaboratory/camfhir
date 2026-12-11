@@ -4,13 +4,17 @@
 model:
   cam:
     url: https://github.com/include-dcc/common-access-model/releases/download/v0.2.2/project-artifacts.zip
+# dump: the schema+data SQL file inside fixtures/<profile> that `just load` restores
 test-profile:
   tiny:
     description: The tiny data
     url: https://github.com/carrollaboratory/cam-factory/archive/refs/tags/data-v0.2.2.tar.gz
+    dump: output/tiny/sql/cam_tiny.sql
   debug:
     description: Minimal fixtures for debugging transforms
     url: https://github.com/carrollaboratory/cam-factory/releases/download/data-v0.2.2/cam-testdata-small-0.2.2.tar.gz
+    dump: sql/cam_small.sql
   integration:
     description: More realistic sized data for testing extraction and FHIR validation
     url: https://github.com/carrollaboratory/cam-factory/releases/download/data-v0.2.2/cam-testdata-portal-0.2.2.tar.gz
+    dump: sql/cam_portal.sql
