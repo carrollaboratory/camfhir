@@ -3,7 +3,7 @@ _ensure_min_just_version := `min="1.51.0"; cur="$(just --version | cut -d' ' -f2
 set dotenv-load := true # Support for .env file
 
 PROJECT_DIR := "dbt_transformations"
-export ACCESS_MODEL_SCHEMA := "common_access_model"
+export ACCESS_MODEL_SCHEMA := "dev_include_access"
 export DBT_PROJECT_DIR := join(justfile_directory(), "dbt_transformations")
 export DBT_PROFILES_DIR := DBT_PROJECT_DIR
 
