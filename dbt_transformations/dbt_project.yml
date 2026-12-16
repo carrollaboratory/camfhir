@@ -1,0 +1,41 @@
+
+# Name your project! Project names should contain only lowercase characters
+# and underscores. A good package name should reflect your organization's
+# name or the intended use of these models
+name: 'cam_fhir_etl'
+version: '1.0.0'
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'cam_fhir_etl'
+
+# These configurations specify where dbt should look for different types of files.
+# The `model-paths` config, for example, states that models in this project can be
+# found in the "models/" directory. You probably won't need to change these!
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+
+vars:
+  # Schema holding the CAM warehouse tables (the source). The generated
+  # sources file reads it: schema: "{{ var('cam_schema', 'dev_include_access') }}".
+  # dbt doesn't render Jinja in vars here, so this is a plain default; the
+  # justfile's dbt recipes pass --vars '{cam_schema: $ACCESS_MODEL_SCHEMA}'.
+  cam_schema: dev_include_access
+
+# Our own models are built in the profile's target schema (profiles.yml,
+# DBT_SCHEMA_NAME, default dev_include_fhir), never in the source schema.
+# Full documentation: https://docs.getdbt.com/docs/configuring-models
+# Add intermediate (view) and marts (table) here when their first model
+# exists; dbt warns about config paths that match nothing (docs/DBT_PLAN.md §5).
+models:
+  cam_fhir_etl:
+    staging:
+      +materialized: view

@@ -1,0 +1,101 @@
+version: 2
+
+models:
+  - name: stg_consent
+    description: >
+      Access Policy staging model for FHIR consent resources.
+
+    columns:
+      - name: id
+        description: >
+          FHIR Consent.id. Access Policy Global ID
+        data_tests:
+          - not_null
+          - unique
+
+      - name: access_policy_id
+        description: >
+          Access Policy Global ID. This will be used as Consent.id
+          in the FHIR resource.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: data_use_accession
+        description: >
+          Accession used to provision access, e.g. a dbGaP phsID expressed as a CURIE
+          or URI. Maps to Consent.identifier[0].value. Optional.
+
+      - name: data_use_permission
+        description: >
+          DUO data use permission CURIE (e.g. DUO:0000007). Required.
+          Maps to Consent.provision.purpose[0].code with system
+          http://purl.obolibrary.org/obo/duo.owl (TODO: confirm URI).
+        data_tests:
+          - not_null
+
+      - name: disease_limitation_concept
+        description: >
+          Standardized disease term (Concept CURIE, e.g. MONDO:0008608) to which data
+          use is limited. Optional. May be assigned second-hand, so it isn't guaranteed
+          to capture the original limitation exactly.
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('cam', 'concept')
+                field: concept_curie
+
+      - name: disease_limitation_source_code
+        description: >
+          The disease limitation's short code as the source wrote it (e.g. a dbGaP
+          consent code). Optional. Maps to a Consent extension (URL TODO).
+
+      - name: disease_limitation_source_text
+        description: >
+          The disease limitation's original text. Optional. Maps to a Consent
+          extension (URL TODO).
+
+      - name: access_description
+        description: >
+          Additional free-text information for access requests. Optional.
+          Maps to a Consent extension (URL TODO).
+
+      - name: website
+        description: >
+          URI for a web page with more information about this policy. Optional.
+          Maps to a Consent extension (URL TODO).
+
+      - name: meta_last_updated
+        description: Timestamp used for Consent.meta.lastUpdated.
+        data_tests:
+          - not_null
+
+      - name: _source_system
+        description: Originating system identifier. Always 'include'.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["include"]
+
+  - name: stg_consent__data_use_modifier
+    description: >
+      DUO data use modifiers, one row per access policy and modifier (AccessPolicy's
+      multivalued data_use_modifier). Aggregated into Consent.provision.purpose[1..n].
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [access_policy_id, data_use_modifier]
+    columns:
+      - name: access_policy_id
+        description: The policy (stg_consent.access_policy_id).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_consent')
+                field: access_policy_id
+      - name: data_use_modifier
+        description: DUO modifier CURIE, e.g. DUO:0000021.
+        data_tests:
+          - not_null
