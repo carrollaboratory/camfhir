@@ -17,7 +17,7 @@ extension_rows as (
 
     select
         id as resource_id,
-        '{{ access_description }}'::text as url,
+        '{{ model.config.meta.extensions.description }}'::text as url,
         jsonb_build_object('valueMarkdown', access_description) as value_obj
     from consent
     where access_description is not null
@@ -26,7 +26,7 @@ extension_rows as (
 
     select
         id as resource_id,
-        '{{ website }}'::text as url,
+        '{{ model.config.meta.extensions.website }}'::text as url,
         jsonb_build_object('valueUrl', website) as value_obj
     from consent
     where website is not null
@@ -72,7 +72,9 @@ resource_data as (
                   || jsonb_build_array(dl.coding)
               ) as elem
           )
-        )
+        ),
+
+        'extension', coalesce(ext.extensions, '[]'::jsonb)
       )
     ) as resource
   from consent as co
