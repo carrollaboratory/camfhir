@@ -65,8 +65,13 @@ resource_data as (
 
         'provision', jsonb_build_object(
           'type', 'permit',
-          'purpose',
-            jsonb_build_array(perm.coding) || coalesce(m.purposes, '[]'::jsonb) || coalesce(jsonb_build_array(jsonb_build_object('coding', jsonb_build_array(dl.coding))))
+          'purpose', (  select coalesce(jsonb_agg(elem) filter (where elem != 'null'::jsonb), '[]'::jsonb)
+              from jsonb_array_elements(
+                  jsonb_build_array(perm.coding)
+                  || coalesce(m.purposes, '[]'::jsonb)
+                  || jsonb_build_array(dl.coding)
+              ) as elem
+          )
         )
       )
     ) as resource
