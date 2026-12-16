@@ -33,6 +33,7 @@ export DBT_PG_DBNAME := env("INCLUDEWAREHOUSE_DATABASE", "cam_dbt_" + fixture_pr
 # Where this project's own models (staging, marts) are built: never the source schema.
 export DBT_SCHEMA_NAME := env("INCLUDEWAREHOUSE_SCHEMA_NAME", "dev_include_fhir")
 
+export DB_URI := f'postgresql://{{DBT_PG_USER}}:{{DBT_PG_PASSWORD}}@{{DBT_PG_HOST}}:{{DBT_PG_PORT}}/{{DBT_PG_DBNAME}}'
 
 # Keep in step with config/dev.yaml (model + fixture URLs) and pyproject.toml
 cam_version := "0.3.1"
@@ -45,6 +46,7 @@ help:
   @echo - CAM Version: {{cam_url}}
   @echo - Postgres: {{pg_container}} on localhost:{{pg_port}}, dbt DB: {{DBT_PG_DBNAME}}
   @echo - Schemas: source {{ACCESS_MODEL_SCHEMA}}, models {{DBT_SCHEMA_NAME}}
+  @echo - URI: {{DB_URI}}
   @echo ----------------------------------
   @echo
   @just --list
@@ -143,3 +145,32 @@ load profile=fixture_profile: pg-up (fixtures profile)
 create-tiny: (load "tiny")
   docker exec {{pg_container}} psql -U postgres -d cam_dbt_tiny \
     -c 'SELECT * FROM "{{ACCESS_MODEL_SCHEMA}}".concept LIMIT 5'
+
+
+show-resources:
+  #!/usr/bin/env bash
+  docker exec {{pg_container}} psql -U postgres -d cam_dbt_tiny \
+    -c 'SELECT id, resource_type, access_policy_id FROM "{{DBT_SCHEMA_NAME}}".fhir_resource'
+
+show-resource id:
+  #!/usr/bin/env bash
+  docker exec -i {{pg_container}} psql -U postgres -d cam_dbt_tiny -t -A \
+      -v resource_id="{{id}}" << 'EOF' | jq .
+    SELECT jsonb_pretty(resource) FROM "{{DBT_SCHEMA_NAME}}".fhir_resource WHERE id = :'resource_id';
+  EOF
+
+[working-directory(PROJECT_DIR)]
+run-pipeline: dbt-build
+  just show-resources
+  just cast-fhir
+
+
+spit-fhir:
+  uv run spit-fhir --schema {{DBT_SCHEMA_NAME}} config/spitfhir.yaml
+
+validate-fhir: run-pipeline
+  just spit-fhir
+
+
+cast-fhir:
+  uv run scripts/plume.py --db-uri {{DB_URI}} --output output/fhir_resources.json
