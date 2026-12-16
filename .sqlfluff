@@ -26,9 +26,9 @@ extended_capitalisation_policy = lower
 
 [sqlfluff:templater:dbt]
 
-project_dir = ./fhir_kfi_dbt_model
-profile = fhir_kfi_dbt_model
-profiles_dir = /home/torstees/.dbt
+project_dir = ./dbt_transformations
+profile = cam_fhir_etl
+profiles_dir = ./dbt_transformations
 target = dev
 
 # If needed, uncomment the line below to specify the directory where your

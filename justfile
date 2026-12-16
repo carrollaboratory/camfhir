@@ -3,7 +3,9 @@ _ensure_min_just_version := `min="1.51.0"; cur="$(just --version | cut -d' ' -f2
 set dotenv-load := true # Support for .env file
 
 PROJECT_DIR := "dbt_transformations"
-export ACCESS_MODEL_SCHEMA := "dev_include_access"
+# Schema holding the CAM warehouse tables (dbt's `cam` source, var cam_schema).
+# `just load` renames the fixture dump's `cam` schema to this.
+export ACCESS_MODEL_SCHEMA := env("ACCESS_MODEL_SCHEMA", "dev_include_access")
 export DBT_PROJECT_DIR := join(justfile_directory(), "dbt_transformations")
 export DBT_PROFILES_DIR := DBT_PROJECT_DIR
 
@@ -28,10 +30,12 @@ export DBT_PG_PORT := env("INCLUDEWAREHOUSE_PORT", pg_port)
 export DBT_PG_USER := env("INCLUDEWAREHOUSE_USERNAME", "postgres")
 export DBT_PG_PASSWORD := env("INCLUDEWAREHOUSE_PASSWORD", "postgres")
 export DBT_PG_DBNAME := env("INCLUDEWAREHOUSE_DATABASE", "cam_dbt_" + fixture_profile)
-export DBT_SCHEMA_NAME := env("INCLUDEWAREHOUSE_SCHEMA_NAME", ACCESS_MODEL_SCHEMA)
+# Where this project's own models (staging, marts) are built: never the source schema.
+export DBT_SCHEMA_NAME := env("INCLUDEWAREHOUSE_SCHEMA_NAME", "dev_include_fhir")
 
 
-cam_version := "0.2.2"
+# Keep in step with config/dev.yaml (model + fixture URLs) and pyproject.toml
+cam_version := "0.3.1"
 cam_url     := "https://github.com/include-dcc/common-access-model/releases/download/v" + cam_version + "/common_access_model-" + cam_version + "-py3-none-any.whl"
 
 # Basic list of commands and variable names as currently defined
@@ -40,6 +44,7 @@ help:
   @echo - Variables Defined
   @echo - CAM Version: {{cam_url}}
   @echo - Postgres: {{pg_container}} on localhost:{{pg_port}}, dbt DB: {{DBT_PG_DBNAME}}
+  @echo - Schemas: source {{ACCESS_MODEL_SCHEMA}}, models {{DBT_SCHEMA_NAME}}
   @echo ----------------------------------
   @echo
   @just --list
@@ -50,9 +55,18 @@ setup: pg-up
   uv sync --upgrade-package "common_access_model @ {{cam_url}}"
   # cd dbt && uv run dbt deps
 
+# Passed to every dbt command that reads the CAM source tables
+dbt_vars := "--vars '{cam_schema: " + ACCESS_MODEL_SCHEMA + "}'"
+
+# Install dbt packages (dbt_utils) from packages.yml
 [working-directory(PROJECT_DIR)]
 dbt-deps:
     uv run dbt deps
+
+# Pull the CAM release's generated dbt sources file into models/cam/
+dbt-model:
+    uv run scripts/dbtmodel.py --config config/dev.yaml -m cam
+
 # dbt DEBUG
 [working-directory(PROJECT_DIR)]
 dbt-debug: pg-up
@@ -61,7 +75,21 @@ dbt-debug: pg-up
 # dbt run
 [working-directory(PROJECT_DIR)]
 dbt-run: pg-up
-    uv run dbt run
+    uv run dbt run {{dbt_vars}}
+
+# Run the generated tests on the CAM source tables (checks the loaded data)
+[working-directory(PROJECT_DIR)]
+dbt-test-sources: pg-up
+    uv run dbt test {{dbt_vars}} --select "source:cam"
+
+# dbt build (models + tests in DAG order), e.g. `just dbt-build --select +fhir_patient`
+[working-directory(PROJECT_DIR)]
+dbt-build *args="": pg-up
+    uv run dbt build {{dbt_vars}} {{args}}
+
+# Lint the dbt models' SQL (sqlfluff with the dbt templater; see .sqlfluff)
+lint *paths="dbt_transformations/models":
+    uv run sqlfluff lint {{paths}}
 
 # Start the shared Postgres container (trust auth, localhost only); create it if missing
 pg-up:
@@ -114,4 +142,4 @@ load profile=fixture_profile: pg-up (fixtures profile)
 
 create-tiny: (load "tiny")
   docker exec {{pg_container}} psql -U postgres -d cam_dbt_tiny \
-    -c 'SELECT * FROM "{{ACCESS_MODEL_SCHEMA}}"."Concept" LIMIT 5'
+    -c 'SELECT * FROM "{{ACCESS_MODEL_SCHEMA}}".concept LIMIT 5'

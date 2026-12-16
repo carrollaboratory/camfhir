@@ -1,0 +1,7 @@
+# `dbt deps` (just dbt-deps) installs these into dbt_packages/ and records the
+# exact versions in package-lock.yml; commit both files.
+packages:
+  # dbt_utils.unique_combination_of_columns: composite-key tests in the
+  # generated sources file (models/cam/common_access_model_sources.yml)
+  - package: dbt-labs/dbt_utils
+    version: [">=1.4.0", "<1.5.0"]

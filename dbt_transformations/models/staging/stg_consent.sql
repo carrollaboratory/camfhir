@@ -7,13 +7,14 @@
 -- FHIR Consent resource are present here as plain scalar columns. No FHIR JSON is
 -- built at this stage.
 --
--- Open questions / TODOs:
---   - Confirm actual table name with data team (currently assumes tgt_access_model_AccessPolicy)
---   - data_use_modifier is conceptually multivalued per DUO design; see NOTE below
---   - disease_limitation is free text; a future schema version may provide a structured code
+-- Source: the warehouse table `accesspolicy` (LinkML class name, lowercased).
+-- Its schema comes from var('cam_schema'); see dbt_project.yml.
+--
+-- Multivalued slots live in join tables and get their own staging model:
+--   data_use_modifier -> stg_consent__data_use_modifier (one row per policy x modifier)
 
 with source as (
-  select * from {{ source('dev_include_access', 'access_policy') }}
+  select * from {{ source('cam', 'accesspolicy') }}
 ),
 
 renamed as (
@@ -40,29 +41,23 @@ renamed as (
     -- DUO term CURIE, e.g. "DUO:0000007" (disease-specific research use).
     -- System: http://purl.obolibrary.org/obo/duo.owl
 
-    -- ── DUO data use modifier (optional) ─────────────────────────────────────
-    -- NOTE: The LinkML slot data_use_modifier on AccessPolicy is not marked
-    --   multivalued: true in the schema, but DUO modifiers are inherently multivalued
-    --   (e.g. a policy may carry both IRB (DUO:0000045) and MOR (DUO:0000034)).
-    --   Full support requires a junction table:
-    --     tgt_access_model_AccessPolicy_data_use_modifier (access_policy_id, data_use_modifier)
-    --   and a lateral join + jsonb_agg in the FHIR model to build purpose[1..n].
-    --   This model handles the single-modifier case only.
-    source.data_use_modifier::text as data_use_modifier,
-    -- FHIR: Consent.provision.purpose[1].code  (when present)
-    -- DUO modifier CURIE, e.g. "DUO:0000045" (IRB approval required).
+    -- ── DUO data use modifiers: see stg_consent__data_use_modifier ────────────
+    -- Multivalued since CAM 0.3 (join table accesspolicy_data_use_modifier).
+    -- FHIR: Consent.provision.purpose[1..n].code, aggregated in the mart.
 
-    -- ── Disease limitation (optional free text) ───────────────────────────────
-    -- NOTE: In DUO, disease-specific restrictions are expressed by combining
-    --   DUO:0000007 (disease-specific research use) with a structured disease code
-    --   annotation (Mondo, OMIM, etc.). The current schema stores only a free-text
-    --   string. If structured disease codes are made available in a future schema
-    --   version, this column should be replaced with:
-    --     disease_limitation_curie  text   (Mondo/OMIM CURIE)
-    --     disease_limitation_display text  (human-readable label)
-    --   and mapped to a coded Consent extension or provision.condition element.
-    source.disease_limitation::text as disease_limitation,
-    -- FHIR: extension url TODO (disease-limitation extension)
+    -- ── Disease limitation (optional; CAM 0.3 split it into three slots) ──────
+    -- DUO expresses disease-specific use as DUO:0000007 plus a disease code.
+    source.disease_limitation_concept::text as disease_limitation_concept,
+    -- FHIR: coded extension or provision.code (TODO: choose); a Concept CURIE,
+    -- e.g. MONDO:0008608. Join to Concept/Vocabulary for system + display.
+    -- May be assigned second-hand, so keep the source values alongside it.
+
+    source.disease_limitation_source_code::text as disease_limitation_source_code,
+    -- The short code as the source wrote it, e.g. a dbGaP consent code "DS-T21-IRB".
+    -- FHIR: extension url TODO
+
+    source.disease_limitation_source_text::text as disease_limitation_source_text,
+    -- The source's original wording. FHIR: extension url TODO
 
     -- ── Access description (optional) ─────────────────────────────────────────
     source.access_description::text as access_description,

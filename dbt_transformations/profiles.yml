@@ -1,0 +1,19 @@
+# Connection settings come from the environment, so this file holds no secrets.
+# The justfile exports the DBT_PG_* / DBT_SCHEMA_NAME values: from .env
+# (INCLUDEWAREHOUSE_*) when set, otherwise the local fixture database.
+cam_fhir_etl:
+  target: dev # Default target
+  outputs:
+    dev:      # Environment
+      type: postgres
+
+      dbname: "{{ env_var('DBT_PG_DBNAME', 'cam_dbt_tiny') }}"
+      host: "{{ env_var('DBT_PG_HOST', 'localhost') }}"
+      user: "{{ env_var('DBT_PG_USER', 'postgres') }}"
+      password: "{{ env_var('DBT_PG_PASSWORD', 'postgres') }}"
+      port: "{{ env_var('DBT_PG_PORT', '5432') | as_number }}"
+      # Where this project's models are built. The CAM source tables live in
+      # var('cam_schema') (dbt_project.yml), a different schema.
+      schema: "{{ env_var('DBT_SCHEMA_NAME', 'dev_include_fhir') }}"
+
+      threads: 4

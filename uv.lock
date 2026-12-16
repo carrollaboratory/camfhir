@@ -92,9 +92,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "common-access-model", url = "https://github.com/include-dcc/common-access-model/releases/download/v0.2.2/common_access_model-0.2.2-py3-none-any.whl" },
-    { name = "dbt-core", specifier = ">=1.8.0" },
-    { name = "dbt-postgres", specifier = ">=1.8.0" },
+    { name = "common-access-model", url = "https://github.com/include-dcc/common-access-model/releases/download/v0.3.1/common_access_model-0.3.1-py3-none-any.whl" },
+    { name = "dbt-core", specifier = "~=1.12.0" },
+    { name = "dbt-postgres", specifier = "~=1.11.0" },
     { name = "glom", specifier = ">=25.12.0" },
     { name = "httpx", extras = ["http2"], specifier = ">=0.28.1" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
@@ -320,14 +320,14 @@ wheels = [
 
 [[package]]
 name = "common-access-model"
-version = "0.2.2"
-source = { url = "https://github.com/include-dcc/common-access-model/releases/download/v0.2.2/common_access_model-0.2.2-py3-none-any.whl" }
+version = "0.3.1"
+source = { url = "https://github.com/include-dcc/common-access-model/releases/download/v0.3.1/common_access_model-0.3.1-py3-none-any.whl" }
 dependencies = [
     { name = "linkml-runtime" },
     { name = "sqlalchemy" },
 ]
 wheels = [
-    { url = "https://github.com/include-dcc/common-access-model/releases/download/v0.2.2/common_access_model-0.2.2-py3-none-any.whl", hash = "sha256:05be0989ae3148af2e636a42d58fef8e4658db86255674e4662ff9117f6f3bed" },
+    { url = "https://github.com/include-dcc/common-access-model/releases/download/v0.3.1/common_access_model-0.3.1-py3-none-any.whl", hash = "sha256:17cb0424d5f918227db2c3f394e7038e39578764021b8e2b48472b69f71afa64" },
 ]
 
 [package.metadata]

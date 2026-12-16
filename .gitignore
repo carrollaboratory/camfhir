@@ -237,17 +237,16 @@ logs/
 # Local state file if using state comparison features
 state/
 
-# Local connection/credentials profile (if kept in-project rather than ~/.dbt/)
+# Connection profile: dbt_transformations/profiles.yml is committed (it only
+# reads environment variables); ignore any other copy.
 profiles.yml
+!dbt_transformations/profiles.yml
 
 # personal local project based history
 .bash_history_local
 
 # cam-factory output used to populate relevant dbt test fixtures and data tables
-./testdata
-docs/DBT_PLAN.md
+# (`just fixtures <profile>` downloads them; never edit by hand)
 /scratch
-
-fixtures/debug
-fixtures/integration
+/fixtures/
 

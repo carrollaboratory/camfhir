@@ -16,8 +16,6 @@ def main():
     Config.config_filename = Path(boot_args.config)
     Config.configuration()
 
-    print(Config.value_for("model"))
-
     parser = ArgumentParser(
         parents=[bootstrap],
         description="Pull down the dbt model from the linkml model repository",
@@ -34,7 +32,11 @@ def main():
     args = parser.parse_args()
     model = Config.value_for(f"model.{args.model}")
 
-    model_filename = "dbt/common_access_model.yml"
+    # the-caddie's gen-dbtmodel writes two properties files per model release:
+    # *_sources.yml (for projects that read the warehouse, like this one) and
+    # *_models.yml (for the project that builds it). We only need the sources.
+    model_filename = "dbt/common_access_model_sources.yml"
+    found = False
 
     print(f"Selected model: {args.model}")
     print(f"  -> {model['url']}")
@@ -68,7 +70,10 @@ def main():
                     with zip_ref.open(file_info) as source_file:
                         with open(dest_path, "wb") as target_file:
                             target_file.write(source_file.read())
+                    found = True
 
+        if not found:
+            raise SystemExit(f"{model_filename} not found in {archive_filename}")
         print(f"{model_filename} extracted to {destination}")
 
 

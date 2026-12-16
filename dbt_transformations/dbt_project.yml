@@ -23,14 +23,19 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "dbt_packages"
 
 
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
+vars:
+  # Schema holding the CAM warehouse tables (the source). The generated
+  # sources file reads it: schema: "{{ var('cam_schema', 'dev_include_access') }}".
+  # dbt doesn't render Jinja in vars here, so this is a plain default; the
+  # justfile's dbt recipes pass --vars '{cam_schema: $ACCESS_MODEL_SCHEMA}'.
+  cam_schema: dev_include_access
 
-# In this example config, we tell dbt to build all models in the example/
-# directory as views. These settings can be overridden in the individual model
-# files using the `{{ config(...) }}` macro.
+# Our own models are built in the profile's target schema (profiles.yml,
+# DBT_SCHEMA_NAME, default dev_include_fhir), never in the source schema.
+# Full documentation: https://docs.getdbt.com/docs/configuring-models
+# Add intermediate (view) and marts (table) here when their first model
+# exists; dbt warns about config paths that match nothing (docs/DBT_PLAN.md §5).
 models:
   cam_fhir_etl:
-    # Config indicated by + and applies to all files under models/example/
-    example:
+    staging:
       +materialized: view
