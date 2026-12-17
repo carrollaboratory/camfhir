@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_vocabulary
+    description: Flat table containing each of the ontologies used for dataset annotations
+
+    columns:
+    - name: vocabulary_prefix
+      description: The authoritative namespace prefix allocated to the vocabulary. Used to resolve compact identifiers (CURIEs) to their full semantic URIs or FHIR system URLs.
+      data_type: text
+      data_tests:
+      - not_null
+      - unique
+
+    - name: name
+      description: Name of the entity.
+      data_type: text
+
+    - name: fhir_system
+      description: System used within FHIR valuesets and codings
+      data_type: text
+      data_tests:
+      - not_null
+      - valid_uri_format
