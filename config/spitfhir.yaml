@@ -1,0 +1,12 @@
+# Configuration for spit-fhir, FHIR validation + loading into dewrangle (in the future)
+db:
+  # uri: use SPIT_FHIR_DB_URI
+  table: fhir_resource
+  # Column names, in case they ever diverge from the dbt convention.
+  id_column: id
+  resource_type_column: resource_type
+  resource_column: resource
+
+dewrangle:
+  output_file: output/dewrangle.json
+  buffer_size: 1000

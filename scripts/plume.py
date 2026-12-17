@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
-from posixpath import exists
 
 import psycopg2
 from psycopg2.extras import DictCursor
+
+warehouse = os.getenv("INCLUDEWAREHOUSE_SCHEMA_NAME", "dev_include_fhir")
 
 
 def main():
@@ -22,12 +24,7 @@ def main():
         "--output", required=True, help="Path to the target output .json file"
     )
     parser.add_argument(
-        "--schema", default="dev_include_access", help="Schema data can be found inside"
-    )
-    parser.add_argument(
-        "tables",
-        nargs="+",
-        help="One or more positional arguments for table names to export",
+        "--schema", default=warehouse, help="Schema data can be found inside"
     )
 
     args = parser.parse_args()
@@ -41,6 +38,8 @@ def main():
         exported_data = {}
 
         schema = args.schema
+
+        args.tables = ["fhir_resource"]
         for table in args.tables:
             full_table_name = f"{schema}.{table}"
             print(f"Extracting payloads from {schema}.{table}...")
