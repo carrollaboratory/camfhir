@@ -3,7 +3,7 @@ select
   c.concept_curie,
   jsonb_strip_nulls(jsonb_build_object(
     'system',  v.fhir_system,
-    'code',    c.concept_curie, --c.concept_code,
+    'code',    c.concept_code, --c.concept_curie,
     'display', c.display
   )) as coding
 from {{ ref('stg_concept') }} as c
