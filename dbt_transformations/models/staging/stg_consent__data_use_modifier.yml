@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: std_consent__data_use_modifier
+    description: >
+        One row per (access policy, data use modifier). Staging of the
+        multivalued AccessPolicy.data_use_modifier slot. The Consent mart
+        aggregates these per policy into Consent.provision.purpose.
+
+    columns:
+    - name: access_policy_id
+      description: Owning access policy. Join key to stg_consent.access_policy_id.
+      data_type: text
+      data_tests:
+      - not_null
+      - relationships:
+          arguments:
+            to: ref('stg_consent')
+            field: access_policy_id
+
+    - name: data_use_modifier
+      description: Additional modifiers that limit data use.
+      data_type: text
+      data_tests:
+      - not_null
+      - dbt_utils.expression_is_true:
+          expression: "~ '^DUO:[0-9]{7}$'"
+
+    data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        arguments:
+          combination_of_columns:
+          - accesspolicy_access_policy_id
+          - data_use_modifier
