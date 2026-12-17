@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_concept_coding
+    description: >
+      One row per concept, with its FHIR Coding {system, code, display}
+      packed as jsonb. Left-join on concept_curie.
+
+    columns:
+      - name: concept_curie
+        description: Compact URI identifying the concept (prefix:code).
+        data_type: text
+        data_tests:
+          - not_null
+          - unique
+
+      - name: coding
+        description: FHIR Coding object with keys system, code, display (nulls stripped).
+        data_type: jsonb
+        data_tests:
+          - not_null

@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_concept
+    description: >
+      A standardized concept with display information.
+
+    columns:
+    - name: concept_curie
+      description: The standardized curie for the term.
+      data_type: text
+      data_tests:
+      - not_null
+      - unique
+      - uri_or_curie_format
+    - name: vocabulary_prefix
+      description: The authoritative namespace prefix allocated to the vocabulary. Used to resolve compact identifiers (CURIEs) to their full semantic URIs or FHIR system URLs.
+      data_type: text
+      data_tests:
+      - relationships:
+          arguments:
+            to: source('cam', 'vocabulary')
+            field: vocabulary_prefix
+            column_name: vocabulary_prefix
+    - name: concept_code
+      description: Identifier as it is defined within the ontology
+      data_type: text
+      data_tests:
+      - not_null
+    - name: display
+      description: The friendly display string of the coded term.
+      data_type: text
+    - name: definition
+      description: Detailed definition or description for the term
+      data_type: text
