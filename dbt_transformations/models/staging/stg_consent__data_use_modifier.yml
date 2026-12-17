@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: std_consent__data_use_modifier
+  - name: stg_consent__data_use_modifier
     description: >
         One row per (access policy, data use modifier). Staging of the
         multivalued AccessPolicy.data_use_modifier slot. The Consent mart
