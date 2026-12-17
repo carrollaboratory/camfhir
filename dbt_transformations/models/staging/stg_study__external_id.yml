@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_study__external_id
+    description: >
+      One row per (study_id, external_id). Staging of the
+      multivalued Study.external_id These are merged in
+      as part of the ResearchStudy.identifier[n].value
+
+    columns:
+      - name: study_id
+        description: primary key to help select the ID(s)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_study')
+                field: id
+
+      - name: external_id
+        description: The multivalued external ID associated with Study
+        data_tests:
+          - not_null
+          - unique
