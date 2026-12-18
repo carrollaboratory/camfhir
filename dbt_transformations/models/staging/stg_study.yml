@@ -86,3 +86,49 @@ models:
             to: ref('stg_consent')
             field: access_policy_id
             column_name: access_policy_id
+
+
+
+  - name: stg_study__external_id
+    description: >
+      One row per (study_id, external_id). Staging of the
+      multivalued Study.external_id These are merged in
+      as part of the ResearchStudy.identifier[n].value
+
+    columns:
+      - name: study_id
+        description: primary key to help select the ID(s)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_study')
+                field: id
+
+      - name: external_id
+        description: The multivalued external ID associated with Study
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_study__publication
+    description: >
+      One row per (study_id, publication_id). Mapping publications that
+      belong directly to the study itself (not tied directly to the dataset)
+
+    columns:
+      - name: study_id
+        description: which study the association belongs to
+      - name: publication_id
+        description: which publication we are mapping to
+
+  - name: stg_study__funding_source
+    description: >
+      One row per (study_id, funding source).
+
+    columns:
+      - name: study_id
+        description: Which study the funding source is attributed
+
+      - name: funding_source
+        description: Markdown describing funding
