@@ -3,14 +3,14 @@
 - **status**
   - [ ] Proposed
   - [x] Accepted
-  - [ ] Superceded by
+  - [ ] Superseded by
   - [ ] Rejected
 
-* **date** 2026-12-17
+- **date** 2026-12-17
 
 ## Context
 
-`Proposal: There is no profile currently defined to support study metadata and my understanding is there is no expectation to support anything that isn't explicitly defined in the IG. `
+`Proposal: There is no profile currently defined to support study metadata and my understanding is there is no expectation to support anything that isn't explicitly defined in the IG.`
 
 ## Decision
 
@@ -24,7 +24,7 @@
 
 ### **Bad**
 
-`Data that may be present the Study Metadata table will not be present in FHIR until the IG has been updated. `
+`Data that may be present the Study Metadata table will not be present in FHIR until the IG has been updated.`
 
 ## Options Considered
 

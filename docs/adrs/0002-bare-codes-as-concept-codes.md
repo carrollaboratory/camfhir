@@ -3,10 +3,10 @@
 - **status**
   - [ ] Proposed
   - [x] Accepted
-  - [ ] Superceded by
+  - [ ] Superseded by
   - [ ] Rejected
 
-* **date** 2026-12-17
+- **date** 2026-12-17
 
 ## Context
 
