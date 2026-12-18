@@ -12,6 +12,7 @@ models:
       - not_null
       - unique
 
+    # No dbt_tests necessary (ADR0006)
     - name: name
       description: Name of the entity
 
