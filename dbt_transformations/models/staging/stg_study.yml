@@ -132,3 +132,14 @@ models:
 
       - name: funding_source
         description: Markdown describing funding
+
+  - name: stg_study__contact
+    description: >
+      Join table mapping contacts from the investigator table
+
+    columns:
+      - name: study_id
+        description: study PK
+
+      - name: contact_id
+        description: FK into investigator table (== investigator_id)
