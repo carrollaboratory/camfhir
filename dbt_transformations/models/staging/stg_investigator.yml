@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_investigator
+    description: >
+      investigator details used by study and VirtualBiorepository
+
+    columns:
+    - name: id
+      description: required by foreign keys
+      data_tests:
+      - not_null
+      - unique
+
+    - name: name
+      description: Name of the entity
+
+    - name: email
+      description: Email contact
