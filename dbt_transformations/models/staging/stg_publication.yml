@@ -26,7 +26,7 @@ models:
           - relationships:
               arguments:
                 to: ref('stg_study')
-                column_name: study_id
+                field: study_id
 
       - name: access_policy_id
         description: Global identifier for the access policy that applies to this row of data.
@@ -36,4 +36,4 @@ models:
         - relationships:
             arguments:
               to: ref('stg_consent')
-              column_name: access_policy_id
+              field: access_policy_id
