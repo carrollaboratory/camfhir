@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_publication
+    description: Research Study related artifact publications
+    columns:
+      - name: bibliographic_reference
+        description: reference text for the publication
+        data_tests:
+        - not_null
+        - unique
+
+      - name: website
+        description: Website reference for the publication
+        data_tests:
+        - unique
+        - valid_uri_format
+
+      # I think we can drop these two, but I'm leaving them in until I have confirmed
+      # that they are completely unneded for the dataset part (which I don't think we
+      # have in the IG...)
+      - name: study_id
+        description: Points back to the relevant study. Important for dataset publications.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_study')
+                field: study_id
+
+      - name: access_policy_id
+        description: Global identifier for the access policy that applies to this row of data.
+        data_type: text
+        data_tests:
+        - not_null
+        - relationships:
+            arguments:
+              to: ref('stg_consent')
+              field: access_policy_id
