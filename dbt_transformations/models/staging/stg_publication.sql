@@ -5,6 +5,9 @@ with source_data as (
 
 renamed as (
     select
+        -- ID required for joins
+        id::integer id,
+
         -- (for study) Study.relatedArtifact.citation
         bibliographic_reference::text bibliographic_reference,
 
