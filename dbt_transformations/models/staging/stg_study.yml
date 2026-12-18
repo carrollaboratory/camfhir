@@ -42,6 +42,7 @@ models:
       data_type: text
       data_tests:
       - not_null
+
     - name: study_code_system
       description: FHIR system for study_code identifier
 
@@ -119,8 +120,20 @@ models:
     columns:
       - name: study_id
         description: which study the association belongs to
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_study')
+                field: id
+
       - name: publication_id
         description: which publication we are mapping to
+        data_tests:
+        - relationships:
+            arguments:
+              to: ref("stg_publication")
+              field: id
 
   - name: stg_study__funding_source
     description: >
@@ -129,6 +142,12 @@ models:
     columns:
       - name: study_id
         description: Which study the funding source is attributed
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_study')
+                field: id
 
       - name: funding_source
         description: Markdown describing funding
@@ -140,6 +159,39 @@ models:
     columns:
       - name: study_id
         description: study PK
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_study')
+                field: id
 
       - name: contact_id
         description: FK into investigator table (== investigator_id)
+        data_tests:
+        - relationships:
+            arguments:
+              to: ref("stg_investigator")
+              field: id
+
+  - name: stg_study__principal_investigator
+    description: >
+      Join table to map the study's investigators to the investigator table
+
+    columns:
+    - name: study_id
+      description: study PK
+      data_tests:
+        - not_null
+        - relationships:
+            arguments:
+              to: ref('stg_study')
+              field: id
+
+    - name: principal_investigator_id
+      description: FK into investigator table (== investigator_id)
+      data_tests:
+      - relationships:
+          arguments:
+            to: ref("stg_investigator")
+            field: id
