@@ -8,7 +8,7 @@ renamed as (
         -- join key
         study_study_id::text as study_id,
         -- FK to the stg_publication associated with the study
-        publication_id::text as publication_id
+        publication_id::integer as publication_id
 
     from source_data
 )
